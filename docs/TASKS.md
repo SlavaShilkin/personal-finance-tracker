@@ -2,16 +2,16 @@
 
 Status legend: TODO, IN PROGRESS, REVIEW, DONE, BLOCKED. P0 = core/foundation, P1 = full-product capabilities, P2 = later cloud/operational work (not dropped from scope). IDs are stable; split large tasks by adding suffixes if needed.
 
-**Current:** PF-02 — documentation baseline (REVIEW). PF-01 is DONE based on the owner's confirmation that the repository exists and has been cloned. No implementation or tests have yet been verified.
+**Current:** PF-05 — PostgreSQL Compose (TODO). PF-04 is DONE and owner accepted. `./mvnw verify` passes the API context test; the packaged application responds on `/actuator/health`.
 
 ## 1. Foundation
 
 | ID | Status | Priority | Task | Acceptance criteria |
 | --- | --- | --- | --- | --- |
 | PF-01 | DONE | P0 | Repository | Repository created and cloned (owner confirmed). |
-| PF-02 | REVIEW | P0 | Project docs | Six English docs reviewed, committed and cross-linked. |
-| PF-03 | TODO | P0 | Maven parent/modules | JDK 25, parent POM and minimal API/core build with Maven wrapper; worker scaffold optional until ASY-01. |
-| PF-04 | TODO | P0 | Spring Boot API | Local app starts; health endpoint responds; context test passes. |
+| PF-02 | DONE | P0 | Project docs | Six English docs reviewed, committed and cross-linked. |
+| PF-03 | DONE | P0 | Maven parent/modules | JDK 25, parent POM and minimal API/core build with Maven wrapper; worker scaffold optional until ASY-01. |
+| PF-04 | DONE | P0 | Spring Boot API | Local app starts; health endpoint responds; context test passes. |
 | PF-05 | TODO | P0 | PostgreSQL Compose | DB healthy, persistent volume and untracked credentials; documented reset. |
 | PF-06 | TODO | P0 | Flyway | Initial migration applies on clean DB; rerun succeeds without changes. |
 | PF-07 | TODO | P0 | CI and quality | PR workflow builds/tests Java; no secrets or cloud provisioning. |

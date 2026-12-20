@@ -15,7 +15,7 @@ A full-stack personal finance management application and hands-on AWS learning p
 
 ## Planned technology
 
-Java 25, Spring Boot, Maven, Spring Security, JPA/Hibernate, PostgreSQL, Flyway; React, TypeScript, Vite, Material UI, TanStack Query; Docker Compose, LocalStack (where supported), AWS SDK for Java v2, Terraform and GitHub Actions.
+Java 25, Spring Boot 4.2.0, Maven 3.9.16, Spring Security, JPA/Hibernate, PostgreSQL, Flyway; React, TypeScript, Vite, Material UI, TanStack Query; Docker Compose, LocalStack (where supported), AWS SDK for Java v2, Terraform and GitHub Actions.
 
 Target AWS environment: ECS Fargate, ECR, RDS PostgreSQL, S3, SQS/DLQ, Cognito, EventBridge Scheduler, SNS, CloudWatch, IAM, Secrets Manager, ALB and CloudFront. Lambda is reserved for an optional learning exercise, not required for the Java-first core.
 
@@ -31,7 +31,26 @@ Target AWS environment: ECS Fargate, ECR, RDS PostgreSQL, S3, SQS/DLQ, Cognito, 
 
 ## Local development
 
-Implementation starts with the backend. Exact build and launch commands will be documented and tested in Stage 1. Prerequisites will be JDK 25, Git, Docker with Compose and, when frontend work begins, a supported Node.js LTS version.
+Implementation starts with the backend. JDK 25 and Git are required for the current Maven build; Docker with Compose will be needed when PostgreSQL is added, and a supported Node.js LTS version when frontend work begins. The Maven Wrapper pins Maven 3.9.16, so a separate Maven installation is optional. Spring Boot 4.2.0 is selected because its documented Java range includes Java 25. Versions of later dependencies will be checked when those dependencies are introduced.
+
+Build the current backend modules from a clean checkout:
+
+```sh
+cd backend
+./mvnw verify
+```
+
+Run the API after building:
+
+```sh
+java -jar finance-api/target/finance-api-0.1.0-SNAPSHOT.jar
+```
+
+In another terminal, check `curl http://localhost:8080/actuator/health`. The response should report `"status":"UP"`. Stop the application with Ctrl+C. The API currently exposes only the Actuator health endpoint; database configuration and finance endpoints come in later tasks.
+
+### IntelliJ IDEA
+
+Open the repository folder in IntelliJ IDEA. In the Maven tool window, use **Link Maven Projects** and select `backend/pom.xml`, then **Reload All Maven Projects**. The parent project should list `finance-core` and `finance-api`. Set the Project SDK to JDK 25 in **File > Project Structure > Project**, and use JDK 25 for Maven importing and running in **Settings > Build, Execution, Deployment > Build Tools > Maven**. Select the Maven Wrapper as the Maven home path if IDEA has not selected it automatically. If Maven is not shown in the tool windows, confirm the bundled Maven plugin is enabled. IDEA project files under `.idea/` are local and ignored by Git.
 
 The initial goal is a clean checkout that can build the backend, start PostgreSQL and apply Flyway migrations. AWS credentials are not required for the local foundation. Do not run deployment commands until the cloud environment and cost controls are approved.
 
