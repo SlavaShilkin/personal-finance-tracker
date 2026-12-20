@@ -48,28 +48,41 @@ docker compose up -d postgres
 docker compose ps
 ```
 
-The database is available at `localhost:5432` with the database and user from `.env`. `docker compose ps` should show `postgres` as healthy. The published port listens on all host interfaces, so use this setup only on a trusted local network. `.env` is ignored by Git; do not commit its contents. The named volume preserves data across `docker compose down` and restarts. The API does not connect to PostgreSQL yet; Flyway and application database configuration are PF-06.
+The database is available at `localhost:5432` with the database and user from `.env`. `docker compose ps` should show `postgres` as healthy. The published port listens on all host interfaces, so use this setup only on a trusted local network. `.env` is ignored by Git; do not commit its contents. The named volume preserves data across `docker compose down` and restarts.
 
 Stop the database with `docker compose down`. To **delete all local database data** and recreate it, run `docker compose down --volumes` followed by `docker compose up -d postgres`. Changing credentials in `.env` does not update an initialized database; a volume reset is required to reinitialize it.
 
-Build the current backend modules from a clean checkout:
+Build and test the current backend modules from the repository root. Maven tests use the PostgreSQL service started by Compose and read the connection settings from the root `.env`. The migration test creates and removes a temporary schema; it does not reset the development volume:
 
 ```sh
+docker-compose up -d
 cd backend
-./mvnw verify
+mvn clean install
+cd ..
+docker-compose down
 ```
 
-Run the API after building:
+The Maven Wrapper can be used in place of `mvn`: run `./mvnw clean install` from `backend/`.
+
+To run the API after the build, start the database again from the repository root. Export the variables from the root `.env` in the same terminal first (`.env` values must be valid shell assignments):
 
 ```sh
+docker-compose up -d
+cd backend
+. ../.env
+export POSTGRES_USER POSTGRES_DB POSTGRES_PASSWORD
 java -jar finance-api/target/finance-api-0.1.0-SNAPSHOT.jar
 ```
 
-In another terminal, check `curl http://localhost:8080/actuator/health`. The response should report `"status":"UP"`. Stop the application with Ctrl+C. The API currently exposes only the Actuator health endpoint; database configuration and finance endpoints come in later tasks.
+Starting Compose alone does not run Flyway; the API applies migrations when it starts. At startup, Flyway creates `public.flyway_schema_history` in the `finance` database and records version 1. You can check it with `docker compose exec postgres psql -U finance -d finance -c 'SELECT version, description, success FROM public.flyway_schema_history;'` (use your `.env` user and database if different). The baseline migration deliberately creates no financial tables; their schema is planned for DB-02. Stop and restart the API to confirm Flyway reports that the schema is up to date. In another terminal, check `curl http://localhost:8080/actuator/health`. The response should report `"status":"UP"`. Stop the application with Ctrl+C. The API currently exposes only the Actuator health endpoint.
+
+Spring Boot 4.2.0 manages Flyway 12.11.0 and PostgreSQL JDBC 42.7.14. The PostgreSQL Flyway module is required for PostgreSQL support; the JDBC starter supplies the application data source. These versions were verified against PostgreSQL 17.12.
 
 ### IntelliJ IDEA
 
 Open the repository folder in IntelliJ IDEA. In the Maven tool window, use **Link Maven Projects** and select `backend/pom.xml`, then **Reload All Maven Projects**. The parent project should list `finance-core` and `finance-api`. Set the Project SDK to JDK 25 in **File > Project Structure > Project**, and use JDK 25 for Maven importing and running in **Settings > Build, Execution, Deployment > Build Tools > Maven**. Select the Maven Wrapper as the Maven home path if IDEA has not selected it automatically. If Maven is not shown in the tool windows, confirm the bundled Maven plugin is enabled. IDEA project files under `.idea/` are local and ignored by Git.
+
+Start PostgreSQL with `docker compose up -d postgres`. Open `backend/finance-api/src/main/java/io/github/slavashilkin/finance/api/FinanceApiApplication.java` and run its `main` method. In **Run > Edit Configurations**, set the application's environment variables `POSTGRES_USER`, `POSTGRES_DB` and `POSTGRES_PASSWORD` to the values in the root `.env`. IDEA versions with an **Environment variables** file selector can point it at that `.env` instead. Keep the run configuration local because it contains the database password. On startup, the console should report Flyway migration V1 or that the schema is up to date; check `http://localhost:8080/actuator/health`.
 
 The initial goal is a clean checkout that can build the backend, start PostgreSQL and apply Flyway migrations. AWS credentials are not required for the local foundation. Do not run deployment commands until the cloud environment and cost controls are approved.
 

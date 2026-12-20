@@ -1,0 +1,1 @@
+-- Establish Flyway history. Financial tables are introduced in DB-02 after the schema design is approved.

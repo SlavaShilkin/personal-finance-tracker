@@ -181,7 +181,7 @@ Lease outbox rows with recoverable claims (e.g. SKIP LOCKED with lease expiry). 
 
 ## Testing and review
 
-Unit tests for money, states and mapping; Testcontainers PostgreSQL for constraints, rollback, migrations, competing idempotency and ownership; supported AWS emulator plus real AWS smoke tests for S3/SQS; browser E2E for user journeys. Use a single migration owner in deployed environments; worker should validate, not race API migrations. Health/readiness endpoints reveal no secrets. Test failure injection for publish outage, duplicate delivery, interrupted import and DLQ recovery.
+Unit tests for money, states and mapping; the local Docker Compose PostgreSQL database for constraints, rollback, migrations, competing idempotency and ownership; supported AWS emulator plus real AWS smoke tests for S3/SQS; browser E2E for user journeys. Integration tests use temporary schemas and clean up their own objects so the development database remains usable. Use a single migration owner in deployed environments; worker should validate, not race API migrations. Health/readiness endpoints reveal no secrets. Test failure injection for publish outage, duplicate delivery, interrupted import and DLQ recovery.
 
 ## ADRs to write at implementation time
 

@@ -2,7 +2,7 @@
 
 Status legend: TODO, IN PROGRESS, REVIEW, DONE, BLOCKED. P0 = core/foundation, P1 = full-product capabilities, P2 = later cloud/operational work (not dropped from scope). IDs are stable; split large tasks by adding suffixes if needed.
 
-**Current:** PF-05 — PostgreSQL Compose (REVIEW). Local PostgreSQL became healthy, retained a test table across `docker compose down` and restart, and uses an ignored `.env` for credentials. PF-04 is DONE and owner accepted.
+**Current:** PF-07 — CI and quality (TODO). PF-06 is DONE and owner accepted after `mvn clean install` applied V1 in a temporary PostgreSQL schema, verified that a second migration ran zero scripts, and passed.
 
 ## 1. Foundation
 
@@ -12,8 +12,8 @@ Status legend: TODO, IN PROGRESS, REVIEW, DONE, BLOCKED. P0 = core/foundation, P
 | PF-02 | DONE | P0 | Project docs | Six English docs reviewed, committed and cross-linked. |
 | PF-03 | DONE | P0 | Maven parent/modules | JDK 25, parent POM and minimal API/core build with Maven wrapper; worker scaffold optional until ASY-01. |
 | PF-04 | DONE | P0 | Spring Boot API | Local app starts; health endpoint responds; context test passes. |
-| PF-05 | REVIEW | P0 | PostgreSQL Compose | DB healthy, persistent volume and untracked credentials; documented reset. |
-| PF-06 | TODO | P0 | Flyway | Initial migration applies on clean DB; rerun succeeds without changes. |
+| PF-05 | DONE | P0 | PostgreSQL Compose | DB healthy, persistent volume and untracked credentials; documented reset. |
+| PF-06 | DONE | P0 | Flyway | Initial migration applies on clean DB; rerun succeeds without changes. |
 | PF-07 | TODO | P0 | CI and quality | PR workflow builds/tests Java; no secrets or cloud provisioning. |
 | PF-08 | TODO | P0 | Local run docs | Clean checkout steps verified, versions pinned and prerequisites recorded. |
 

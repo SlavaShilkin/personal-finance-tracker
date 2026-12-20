@@ -27,7 +27,7 @@ Read README.md, docs/PROJECT_SPECIFICATION.md, docs/ROADMAP.md, docs/ARCHITECTUR
 
 ## Quality gates
 
-- New business behavior needs unit tests. Persistence, transactional, migration and ownership behavior needs real PostgreSQL integration tests (Testcontainers).
+- New business behavior needs unit tests. Persistence, transactional, migration and ownership behavior needs real PostgreSQL integration tests against the local Docker Compose database.
 - Messaging/storage use supported local integration tests and later real AWS smoke tests; emulators are not proof of cloud equivalence.
 - Validate REST input and maintain OpenAPI contracts; errors must be consistent and avoid leaking data.
 - Run the relevant build/lint/test commands. If not executable, report what failed or was not run; never fabricate successful checks.
