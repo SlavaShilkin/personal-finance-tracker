@@ -64,6 +64,8 @@ docker-compose down
 
 The Maven Wrapper can be used in place of `mvn`: run `./mvnw clean install` from `backend/`.
 
+Pull requests to `main` run the same backend build in GitHub Actions. CI creates a temporary `.env` with synthetic credentials, starts PostgreSQL with Compose, runs `./mvnw clean install`, then stops Compose. It also checks the PR diff for whitespace errors. The workflow does not use AWS credentials or deploy anything.
+
 To run the API after the build, start the database again from the repository root. Export the variables from the root `.env` in the same terminal first (`.env` values must be valid shell assignments):
 
 ```sh

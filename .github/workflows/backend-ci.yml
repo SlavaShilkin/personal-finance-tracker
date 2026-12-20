@@ -1,0 +1,51 @@
+name: Backend CI
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        id: checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check diff whitespace
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: git diff --check "$BASE_SHA" HEAD
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - name: Create local database settings
+        run: |
+          umask 077
+          printf 'POSTGRES_USER=finance_ci\nPOSTGRES_DB=finance_ci\nPOSTGRES_PASSWORD=%s\n' "$(openssl rand -hex 24)" > .env
+
+      - name: Start PostgreSQL
+        run: docker compose up -d --wait postgres
+
+      - name: Build and test backend
+        working-directory: backend
+        run: ./mvnw --batch-mode clean install
+
+      - name: Stop PostgreSQL
+        if: always()
+        run: |
+          if [ -f .env ]; then
+            docker compose down
+          fi
