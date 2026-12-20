@@ -31,7 +31,26 @@ Target AWS environment: ECS Fargate, ECR, RDS PostgreSQL, S3, SQS/DLQ, Cognito, 
 
 ## Local development
 
-Implementation starts with the backend. JDK 25 and Git are required for the current Maven build; Docker with Compose will be needed when PostgreSQL is added, and a supported Node.js LTS version when frontend work begins. The Maven Wrapper pins Maven 3.9.16, so a separate Maven installation is optional. Spring Boot 4.2.0 is selected because its documented Java range includes Java 25. Versions of later dependencies will be checked when those dependencies are introduced.
+Implementation starts with the backend. JDK 25, Git and Docker with Compose are required for the current local setup; a supported Node.js LTS version will be needed when frontend work begins. The Maven Wrapper pins Maven 3.9.16, so a separate Maven installation is optional. Spring Boot 4.2.0 is selected because its documented Java range includes Java 25. PostgreSQL 17.12 uses the official `postgres:17.12-trixie` image; the 17 series is supported, and the 17.12 tag is published. Versions of later dependencies will be checked when those dependencies are introduced.
+
+Create an untracked `.env` file in the repository root with these variables. Set `POSTGRES_PASSWORD` to a unique local password before starting the database:
+
+```dotenv
+POSTGRES_USER=finance
+POSTGRES_DB=finance
+POSTGRES_PASSWORD=
+```
+
+Then start the local database from the repository root:
+
+```sh
+docker compose up -d postgres
+docker compose ps
+```
+
+The database is available at `localhost:5432` with the database and user from `.env`. `docker compose ps` should show `postgres` as healthy. The published port listens on all host interfaces, so use this setup only on a trusted local network. `.env` is ignored by Git; do not commit its contents. The named volume preserves data across `docker compose down` and restarts. The API does not connect to PostgreSQL yet; Flyway and application database configuration are PF-06.
+
+Stop the database with `docker compose down`. To **delete all local database data** and recreate it, run `docker compose down --volumes` followed by `docker compose up -d postgres`. Changing credentials in `.env` does not update an initialized database; a volume reset is required to reinitialize it.
 
 Build the current backend modules from a clean checkout:
 
