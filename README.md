@@ -66,6 +66,8 @@ The Maven Wrapper can be used in place of `mvn`: run `./mvnw clean install` from
 
 Pull requests to `main` run the same backend build in GitHub Actions. CI creates a temporary `.env` with synthetic credentials, starts PostgreSQL with Compose, runs `./mvnw clean install`, then stops Compose. It also checks the PR diff for whitespace errors. The workflow does not use AWS credentials or deploy anything.
 
+To block merging until CI passes, create an active branch ruleset in the GitHub repository under **Settings > Rules > Rulesets**. Target the default branch, require a pull request before merging, and add the `backend` status check under **Require status checks to pass**. Set required approvals to 0 for this solo project unless another reviewer is available. The workflow alone reports the check; the repository rule makes it mandatory.
+
 To run the API after the build, start the database again from the repository root. Export the variables from the root `.env` in the same terminal first (`.env` values must be valid shell assignments):
 
 ```sh
