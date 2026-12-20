@@ -2,7 +2,7 @@
 
 Status legend: TODO, IN PROGRESS, REVIEW, DONE, BLOCKED. P0 = core/foundation, P1 = full-product capabilities, P2 = later cloud/operational work (not dropped from scope). IDs are stable; split large tasks by adding suffixes if needed.
 
-**Current:** PF-07 — CI and quality (REVIEW). The local Compose and Maven build passed with one PostgreSQL integration test; the first GitHub Actions PR run remains to be observed after the workflow is pushed. PF-06 is DONE and owner accepted.
+**Current:** PF-08 — Local run docs (REVIEW). PF-07 was accepted by the owner: PR #1 passed the `backend` check and was merged; an active ruleset requires that check on the default branch. For PF-08, the local Compose service became healthy, the Maven Wrapper build passed one PostgreSQL integration test, the API reported Flyway V1 up to date, and `/actuator/health` returned `UP`. A separate archive of tracked Git files with synthetic `.env` also passed `./mvnw clean install` against a fresh Compose volume. The API, Compose services, and temporary test volume were removed after verification.
 
 ## 1. Foundation
 
@@ -14,8 +14,8 @@ Status legend: TODO, IN PROGRESS, REVIEW, DONE, BLOCKED. P0 = core/foundation, P
 | PF-04 | DONE | P0 | Spring Boot API | Local app starts; health endpoint responds; context test passes. |
 | PF-05 | DONE | P0 | PostgreSQL Compose | DB healthy, persistent volume and untracked credentials; documented reset. |
 | PF-06 | DONE | P0 | Flyway | Initial migration applies on clean DB; rerun succeeds without changes. |
-| PF-07 | REVIEW | P0 | CI and quality | PR workflow builds/tests Java; no secrets or cloud provisioning. |
-| PF-08 | TODO | P0 | Local run docs | Clean checkout steps verified, versions pinned and prerequisites recorded. |
+| PF-07 | DONE | P0 | CI and quality | PR workflow builds/tests Java; no secrets or cloud provisioning. |
+| PF-08 | REVIEW | P0 | Local run docs | Clean checkout steps verified, versions pinned and prerequisites recorded. |
 
 ## 2. Database
 

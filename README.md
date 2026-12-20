@@ -31,14 +31,25 @@ Target AWS environment: ECS Fargate, ECR, RDS PostgreSQL, S3, SQS/DLQ, Cognito, 
 
 ## Local development
 
-Implementation starts with the backend. JDK 25, Git and Docker with Compose are required for the current local setup; a supported Node.js LTS version will be needed when frontend work begins. The Maven Wrapper pins Maven 3.9.16, so a separate Maven installation is optional. Spring Boot 4.2.0 is selected because its documented Java range includes Java 25. PostgreSQL 17.12 uses the official `postgres:17.12-trixie` image; the 17 series is supported, and the 17.12 tag is published. Versions of later dependencies will be checked when those dependencies are introduced.
+Implementation starts with the backend. Use these prerequisites from a clean checkout:
+
+| Tool | Required version or source |
+| --- | --- |
+| JDK | 25 |
+| Git | Required to clone the repository |
+| Docker Engine and Compose | Docker with the `docker compose` or `docker-compose` CLI; verified with Engine 25.0.3 and Compose 2.24.5 |
+| Maven | 3.9.16 via `backend/mvnw`; a separate installation is optional |
+
+Run the commands below from the repository root unless a step says to enter `backend/`. Confirm `java -version`, `docker compose version` and `./backend/mvnw -version` before building. The parent POM pins Spring Boot 4.2.0 and Java 25; `compose.yaml` pins PostgreSQL to `postgres:17.12-trixie`. Versions of later dependencies will be checked when those dependencies are introduced. A supported Node.js LTS version will be needed when frontend work begins.
+
+For a first checkout, run `git clone https://github.com/SlavaShilkin/personal-finance-tracker.git` and `cd personal-finance-tracker` before creating `.env`.
 
 Create an untracked `.env` file in the repository root with these variables. Set `POSTGRES_PASSWORD` to a unique local password before starting the database:
 
 ```dotenv
 POSTGRES_USER=finance
 POSTGRES_DB=finance
-POSTGRES_PASSWORD=
+POSTGRES_PASSWORD=replace-with-a-unique-local-password
 ```
 
 Then start the local database from the repository root:
@@ -48,7 +59,7 @@ docker compose up -d postgres
 docker compose ps
 ```
 
-The database is available at `localhost:5432` with the database and user from `.env`. `docker compose ps` should show `postgres` as healthy. The published port listens on all host interfaces, so use this setup only on a trusted local network. `.env` is ignored by Git; do not commit its contents. The named volume preserves data across `docker compose down` and restarts.
+The database is available at `localhost:5432` with the database and user from `.env`. `up -d` can return before PostgreSQL is ready; wait until `docker compose ps` shows `postgres` as healthy before building or starting the API. The published port listens on all host interfaces, so use this setup only on a trusted local network. `.env` is ignored by Git; do not commit its contents. The named volume preserves data across `docker compose down` and restarts.
 
 Stop the database with `docker compose down`. To **delete all local database data** and recreate it, run `docker compose down --volumes` followed by `docker compose up -d postgres`. Changing credentials in `.env` does not update an initialized database; a volume reset is required to reinitialize it.
 
@@ -62,11 +73,11 @@ cd ..
 docker-compose down
 ```
 
-The Maven Wrapper can be used in place of `mvn`: run `./mvnw clean install` from `backend/`.
+The Maven Wrapper can be used in place of `mvn`: run `./mvnw clean install` from `backend/`. If `docker-compose` is unavailable, use `docker compose` for the same start and stop steps. The build should report one passing integration test and `BUILD SUCCESS`. If Maven starts before PostgreSQL is healthy, wait for the healthy status and rerun the build.
 
 Pull requests to `main` run the same backend build in GitHub Actions. CI creates a temporary `.env` with synthetic credentials, starts PostgreSQL with Compose, runs `./mvnw clean install`, then stops Compose. It also checks the PR diff for whitespace errors. The workflow does not use AWS credentials or deploy anything.
 
-To block merging until CI passes, create an active branch ruleset in the GitHub repository under **Settings > Rules > Rulesets**. Target the default branch, require a pull request before merging, and add the `backend` status check under **Require status checks to pass**. Set required approvals to 0 for this solo project unless another reviewer is available. The workflow alone reports the check; the repository rule makes it mandatory.
+An [active branch ruleset](https://github.com/SlavaShilkin/personal-finance-tracker/rules/30073459) targets the default branch, requires a pull request and the `backend` status check, and allows zero required approvals for this solo project.
 
 To run the API after the build, start the database again from the repository root. Export the variables from the root `.env` in the same terminal first (`.env` values must be valid shell assignments):
 
@@ -78,7 +89,7 @@ export POSTGRES_USER POSTGRES_DB POSTGRES_PASSWORD
 java -jar finance-api/target/finance-api-0.1.0-SNAPSHOT.jar
 ```
 
-Starting Compose alone does not run Flyway; the API applies migrations when it starts. At startup, Flyway creates `public.flyway_schema_history` in the `finance` database and records version 1. You can check it with `docker compose exec postgres psql -U finance -d finance -c 'SELECT version, description, success FROM public.flyway_schema_history;'` (use your `.env` user and database if different). The baseline migration deliberately creates no financial tables; their schema is planned for DB-02. Stop and restart the API to confirm Flyway reports that the schema is up to date. In another terminal, check `curl http://localhost:8080/actuator/health`. The response should report `"status":"UP"`. Stop the application with Ctrl+C. The API currently exposes only the Actuator health endpoint.
+Starting Compose alone does not run Flyway; the API applies migrations when it starts. At startup, Flyway creates `public.flyway_schema_history` in the `finance` database and records version 1. You can check it from the repository root with `docker compose exec postgres psql -U finance -d finance -c 'SELECT version, description, success FROM public.flyway_schema_history;'` (use your `.env` user and database if different). The baseline migration deliberately creates no financial tables; their schema is planned for DB-02. Stop and restart the API to confirm Flyway reports that the schema is up to date. In another terminal, check `curl http://localhost:8080/actuator/health`. The response should report `"status":"UP"`. Stop the application with Ctrl+C, return to the repository root, and run `docker-compose down`. The API currently exposes only the Actuator health endpoint.
 
 Spring Boot 4.2.0 manages Flyway 12.11.0 and PostgreSQL JDBC 42.7.14. The PostgreSQL Flyway module is required for PostgreSQL support; the JDBC starter supplies the application data source. These versions were verified against PostgreSQL 17.12.
 
