@@ -103,7 +103,72 @@ Cloud design target: public-facing TLS entry point, private database, constraine
 
 ## Data model
 
-UUID keys, owned records carry user_id, timestamps use Instant/UTC, transaction_date uses LocalDate. Consider composite ownership foreign keys and consistent indexes to enforce domain access. Flyway evolves schemas alongside features; no initial speculative migration for every future table.
+UUID keys, owned records carry user_id, timestamps use Instant/UTC, transaction_date uses LocalDate. The core schema uses composite ownership foreign keys and scoped indexes to enforce domain access. Flyway evolves schemas alongside features; no initial speculative migration for every future table.
+
+The DB-01 core ER model is below. The diagram shows the core financial tables only; later features add their own tables. Composite keys are specified below the diagram because column-level `UK` marks would incorrectly imply that each column is unique by itself. See [ADR-003](adr/ADR-003-immutable-signed-entry-ledger.md) for entry signs, reversal rules, ownership, and which invariants need application-level checks.
+
+```mermaid
+erDiagram
+    users ||--o{ accounts : owns
+    users ||--o{ categories : owns
+    users ||--o{ transactions : owns
+    transactions ||--o{ ledger_entries : posts
+    accounts ||--o{ ledger_entries : records
+    categories o|--o{ transactions : classifies
+    transactions ||--o| transfer_details : has
+    transactions o|--o| transactions : reverses
+
+    users {
+        uuid id PK
+        string issuer
+        string subject
+        string email
+        string base_currency
+        string timezone
+    }
+    accounts {
+        uuid id PK
+        uuid user_id FK
+        string name
+        string type
+        string currency
+        boolean active
+        long version
+    }
+    categories {
+        uuid id PK
+        uuid user_id FK
+        string name
+        string type
+        boolean active
+    }
+    transactions {
+        uuid id PK
+        uuid user_id FK
+        string type
+        string status
+        uuid category_id FK
+        date transaction_date
+        uuid reverses_id FK,UK
+        string description
+    }
+    ledger_entries {
+        uuid id PK
+        uuid user_id FK
+        uuid transaction_id FK
+        uuid account_id FK
+        decimal signed_amount
+        string currency
+    }
+    transfer_details {
+        uuid transaction_id PK,FK
+        decimal source_amount
+        decimal destination_amount
+        decimal exchange_rate
+    }
+```
+
+Core ownership keys: `accounts`, `categories`, and `transactions` each have `UNIQUE (user_id, id)`; `accounts` also has `UNIQUE (user_id, id, currency)`. Entries and transaction category/reversal references use matching `(user_id, ...)` foreign keys. `users` has `UNIQUE (issuer, subject)`. Category name uniqueness is per user and type, case-insensitive. `transactions.reverses_id` is unique where non-null. Entry and operation-specific indexes are selected in DB-02 and measured when read paths exist.
 
 | Table | Important fields / constraints |
 | --- | --- |

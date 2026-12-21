@@ -2,7 +2,7 @@
 
 Status legend: TODO, IN PROGRESS, REVIEW, DONE, BLOCKED. P0 = core/foundation, P1 = full-product capabilities, P2 = later cloud/operational work (not dropped from scope). IDs are stable; split large tasks by adding suffixes if needed.
 
-**Current:** PF-08 — Local run docs (DONE, owner accepted). PF-07 was accepted by the owner: PR #1 passed the `backend` check and was merged; an active ruleset requires that check on the default branch. For PF-08, the local Compose service became healthy, the Maven Wrapper build passed one PostgreSQL integration test, the API reported Flyway V1 up to date, and `/actuator/health` returned `UP`. A separate archive of tracked Git files with synthetic `.env` also passed `./mvnw clean install` against a fresh Compose volume. The API, Compose services, and temporary test volume were removed after verification.
+**Current:** DB-01 — ER model and ledger ADR (DONE, owner accepted). DB-02 — core migrations (DONE, owner accepted). DB-03 — money model (TODO). PF-08 — Local run docs (DONE, owner accepted). PF-07 was accepted by the owner: PR #1 passed the `backend` check and was merged; an active ruleset requires that check on the default branch. For PF-08, the local Compose service became healthy, the Maven Wrapper build passed one PostgreSQL integration test, the API reported Flyway V1 up to date, and `/actuator/health` returned `UP`. A separate archive of tracked Git files with synthetic `.env` also passed `./mvnw clean install` against a fresh Compose volume. The API, Compose services, and temporary test volume were removed after verification.
 
 ## 1. Foundation
 
@@ -21,8 +21,8 @@ Status legend: TODO, IN PROGRESS, REVIEW, DONE, BLOCKED. P0 = core/foundation, P
 
 | ID | Status | Priority | Task | Acceptance criteria |
 | --- | --- | --- | --- | --- |
-| DB-01 | TODO | P0 | ER model and ledger ADR | Diagram and signed-entry invariants approved, ownership defined. |
-| DB-02 | TODO | P0 | Core migrations | Users, accounts, categories, transactions and entries with keys, indexes and constraints. |
+| DB-01 | DONE | P0 | ER model and ledger ADR | Diagram and signed-entry invariants approved, ownership defined. |
+| DB-02 | DONE | P0 | Core migrations | Users, accounts, categories, transactions and entries with keys, indexes and constraints. |
 | DB-03 | TODO | P0 | Money model | Exact BigDecimal/NUMERIC behavior, supported scale and rounding unit-tested. |
 | DB-04 | TODO | P0 | DB integration suite | Container tests cover schema, precision, invalid references, rollback. |
 

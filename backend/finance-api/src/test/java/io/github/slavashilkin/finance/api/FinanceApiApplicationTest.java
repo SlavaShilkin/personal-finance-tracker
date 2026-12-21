@@ -24,7 +24,7 @@ class FinanceApiApplicationTest {
     JdbcTemplate jdbcTemplate;
 
     @Test
-    void baselineMigrationRunsOnceOnCleanSchema() {
+    void coreMigrationsRunOnceOnCleanSchema() {
         String schema = "pf06_" + UUID.randomUUID().toString().replace("-", "");
         Flyway flyway = Flyway.configure()
                 .dataSource(dataSource)
@@ -33,18 +33,18 @@ class FinanceApiApplicationTest {
                 .load();
 
         try {
-            assertThat(flyway.migrate().migrationsExecuted).isEqualTo(1);
-            assertThat(appliedBaselineCount(schema)).isEqualTo(1);
+            assertThat(flyway.migrate().migrationsExecuted).isEqualTo(2);
+            assertThat(appliedMigrationCount(schema)).isEqualTo(2);
             assertThat(flyway.migrate().migrationsExecuted).isZero();
-            assertThat(appliedBaselineCount(schema)).isEqualTo(1);
+            assertThat(appliedMigrationCount(schema)).isEqualTo(2);
         } finally {
             jdbcTemplate.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");
         }
     }
 
-    private int appliedBaselineCount(String schema) {
+    private int appliedMigrationCount(String schema) {
         return jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM " + schema + ".flyway_schema_history WHERE version = '1' AND success",
+                "SELECT COUNT(*) FROM " + schema + ".flyway_schema_history WHERE version IN ('1', '2') AND success",
                 Integer.class);
     }
 }
