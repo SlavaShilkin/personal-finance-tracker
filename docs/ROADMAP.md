@@ -1,8 +1,8 @@
 # Development Roadmap — v1.1
 
-All twelve stages are retained. The stages are delivery gates, not fixed-week deadlines. Finish a small, testable slice at a time; estimate effort only after breaking down its tasks. The current stage is 1.
+All twelve stages are retained. The stages are delivery gates, not fixed-week deadlines. Finish a small, testable slice at a time; estimate effort only after breaking down its tasks. The current stage is 2; Stage 1 foundation was accepted.
 
-## Stage 1 — Project Foundation (current)
+## Stage 1 — Project Foundation
 **Goal:** reproducible local backend development.
 - Commit the agreed documentation; add Maven parent and Java 25 toolchain, Spring Boot API and minimal core module.
 - Add PostgreSQL Compose service with health check and environment configuration; Flyway first migration; minimal health endpoint.
@@ -11,7 +11,7 @@ All twelve stages are retained. The stages are delivery gates, not fixed-week de
 **Exit gate:** clean checkout builds and tests; Compose starts PostgreSQL, migration succeeds, health endpoint responds; CI passes.
 **Tasks:** PF-01–PF-08.
 
-## Stage 2 — Database Design
+## Stage 2 — Database Design (current)
 **Goal:** implement the financial data foundation.
 - Design user/account/category/transaction/ledger schemas, ownership constraints, indexes and migration strategy.
 - Add immutable money model, explicit precision/scale, test fixtures and balance query.

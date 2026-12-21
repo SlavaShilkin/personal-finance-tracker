@@ -2,7 +2,7 @@
 
 A full-stack personal finance management application and hands-on AWS learning project. Its purpose is to demonstrate production-minded Senior Java engineering: financial domain modeling, transactional consistency, security, messaging, testing, cloud infrastructure and delivery.
 
-**Status:** planning / Project Foundation. The features and deployment described below are targets, not claims about implemented functionality.
+**Status:** Stage 2 database design. The features and deployment described below are targets, not claims about implemented functionality.
 
 ## Planned features
 
@@ -73,7 +73,7 @@ cd ..
 docker-compose down
 ```
 
-The Maven Wrapper can be used in place of `mvn`: run `./mvnw clean install` from `backend/`. If `docker-compose` is unavailable, use `docker compose` for the same start and stop steps. The build should report one passing integration test and `BUILD SUCCESS`. If Maven starts before PostgreSQL is healthy, wait for the healthy status and rerun the build.
+The Maven Wrapper can be used in place of `mvn`: run `./mvnw clean install` from `backend/`. If `docker-compose` is unavailable, use `docker compose` for the same start and stop steps. The build should report three passing integration tests and `BUILD SUCCESS`. If Maven starts before PostgreSQL is healthy, wait for the healthy status and rerun the build.
 
 Pull requests to `main` run the same backend build in GitHub Actions. CI creates a temporary `.env` with synthetic credentials, starts PostgreSQL with Compose, runs `./mvnw clean install`, then stops Compose. It also checks the PR diff for whitespace errors. The workflow does not use AWS credentials or deploy anything.
 
@@ -89,7 +89,7 @@ export POSTGRES_USER POSTGRES_DB POSTGRES_PASSWORD
 java -jar finance-api/target/finance-api-0.1.0-SNAPSHOT.jar
 ```
 
-Starting Compose alone does not run Flyway; the API applies migrations when it starts. At startup, Flyway creates `public.flyway_schema_history` in the `finance` database and records version 1. You can check it from the repository root with `docker compose exec postgres psql -U finance -d finance -c 'SELECT version, description, success FROM public.flyway_schema_history;'` (use your `.env` user and database if different). The baseline migration deliberately creates no financial tables; their schema is planned for DB-02. Stop and restart the API to confirm Flyway reports that the schema is up to date. In another terminal, check `curl http://localhost:8080/actuator/health`. The response should report `"status":"UP"`. Stop the application with Ctrl+C, return to the repository root, and run `docker-compose down`. The API currently exposes only the Actuator health endpoint.
+Starting Compose alone does not run Flyway; the API applies migrations when it starts. At startup, Flyway creates `public.flyway_schema_history` in the `finance` database and records versions 1 and 2. You can check it from the repository root with `docker compose exec postgres psql -U finance -d finance -c 'SELECT version, description, success FROM public.flyway_schema_history;'` (use your `.env` user and database if different). V2 creates the core user, account, category, transaction, ledger entry and transfer detail tables. The migration keeps money columns as exact `NUMERIC`; the accepted input scale and rate precision will be set in DB-03. Stop and restart the API to confirm Flyway reports that the schema is up to date. In another terminal, check `curl http://localhost:8080/actuator/health`. The response should report `"status":"UP"`. Stop the application with Ctrl+C, return to the repository root, and run `docker-compose down`. The API currently exposes only the Actuator health endpoint.
 
 Spring Boot 4.2.0 manages Flyway 12.11.0 and PostgreSQL JDBC 42.7.14. The PostgreSQL Flyway module is required for PostgreSQL support; the JDBC starter supplies the application data source. These versions were verified against PostgreSQL 17.12.
 
@@ -97,7 +97,7 @@ Spring Boot 4.2.0 manages Flyway 12.11.0 and PostgreSQL JDBC 42.7.14. The Postgr
 
 Open the repository folder in IntelliJ IDEA. In the Maven tool window, use **Link Maven Projects** and select `backend/pom.xml`, then **Reload All Maven Projects**. The parent project should list `finance-core` and `finance-api`. Set the Project SDK to JDK 25 in **File > Project Structure > Project**, and use JDK 25 for Maven importing and running in **Settings > Build, Execution, Deployment > Build Tools > Maven**. Select the Maven Wrapper as the Maven home path if IDEA has not selected it automatically. If Maven is not shown in the tool windows, confirm the bundled Maven plugin is enabled. IDEA project files under `.idea/` are local and ignored by Git.
 
-Start PostgreSQL with `docker compose up -d postgres`. Open `backend/finance-api/src/main/java/io/github/slavashilkin/finance/api/FinanceApiApplication.java` and run its `main` method. In **Run > Edit Configurations**, set the application's environment variables `POSTGRES_USER`, `POSTGRES_DB` and `POSTGRES_PASSWORD` to the values in the root `.env`. IDEA versions with an **Environment variables** file selector can point it at that `.env` instead. Keep the run configuration local because it contains the database password. On startup, the console should report Flyway migration V1 or that the schema is up to date; check `http://localhost:8080/actuator/health`.
+Start PostgreSQL with `docker compose up -d postgres`. Open `backend/finance-api/src/main/java/io/github/slavashilkin/finance/api/FinanceApiApplication.java` and run its `main` method. In **Run > Edit Configurations**, set the application's environment variables `POSTGRES_USER`, `POSTGRES_DB` and `POSTGRES_PASSWORD` to the values in the root `.env`. IDEA versions with an **Environment variables** file selector can point it at that `.env` instead. Keep the run configuration local because it contains the database password. On startup, the console should report Flyway migration V2 or that the schema is up to date; check `http://localhost:8080/actuator/health`.
 
 The initial goal is a clean checkout that can build the backend, start PostgreSQL and apply Flyway migrations. AWS credentials are not required for the local foundation. Do not run deployment commands until the cloud environment and cost controls are approved.
 
