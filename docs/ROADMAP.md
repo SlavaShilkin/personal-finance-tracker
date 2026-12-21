@@ -1,6 +1,6 @@
 # Development Roadmap — v1.1
 
-All twelve stages are retained. The stages are delivery gates, not fixed-week deadlines. Finish a small, testable slice at a time; estimate effort only after breaking down its tasks. The current stage is 2; Stage 1 foundation was accepted.
+All twelve stages are retained. The stages are delivery gates, not fixed-week deadlines. Finish a small, testable slice at a time; estimate effort only after breaking down its tasks. The current stage is 3; Stages 1 and 2 were accepted.
 
 ## Stage 1 — Project Foundation
 **Goal:** reproducible local backend development.
@@ -11,16 +11,16 @@ All twelve stages are retained. The stages are delivery gates, not fixed-week de
 **Exit gate:** clean checkout builds and tests; Compose starts PostgreSQL, migration succeeds, health endpoint responds; CI passes.
 **Tasks:** PF-01–PF-08.
 
-## Stage 2 — Database Design (current)
+## Stage 2 — Database Design
 **Goal:** implement the financial data foundation.
 - Design user/account/category/transaction/ledger schemas, ownership constraints, indexes and migration strategy.
-- Add immutable money model, explicit precision/scale, test fixtures and balance query.
+- Add immutable money model, explicit precision/scale and test fixtures that verify ledger balance sums. Implement the production balance query in ACC-03.
 - Document schema diagram and ledger invariants before implementation; add later tables when needed.
 **Learn:** PostgreSQL ACID, indexes, constraints and query plans.
 **Exit gate:** integration tests prove ownership constraints, exact decimal storage and schema evolution from clean DB.
 **Tasks:** DB-01–DB-04.
 
-## Stage 3 — Authentication and Security
+## Stage 3 — Authentication and Security (current)
 **Goal:** protect private APIs without coupling business logic to identity provider.
 - Decide local OIDC provider (proposed Keycloak) and define issuer/subject mapping, session flows, JWT validation and authorization.
 - Add profile/settings, user provisioning, negative tests and secure configuration.

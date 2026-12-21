@@ -2,7 +2,7 @@
 
 A full-stack personal finance management application and hands-on AWS learning project. Its purpose is to demonstrate production-minded Senior Java engineering: financial domain modeling, transactional consistency, security, messaging, testing, cloud infrastructure and delivery.
 
-**Status:** Stage 2 database design. The features and deployment described below are targets, not claims about implemented functionality.
+**Status:** Stage 3 authentication and security. The features and deployment described below are targets, not claims about implemented functionality.
 
 ## Planned features
 
@@ -73,7 +73,7 @@ cd ..
 docker-compose down
 ```
 
-The Maven Wrapper can be used in place of `mvn`: run `./mvnw clean install` from `backend/`. If `docker-compose` is unavailable, use `docker compose` for the same start and stop steps. The build should report seven money unit tests, four PostgreSQL integration tests, and `BUILD SUCCESS`. If Maven starts before PostgreSQL is healthy, wait for the healthy status and rerun the build.
+The Maven Wrapper can be used in place of `mvn`: run `./mvnw clean install` from `backend/`. If `docker-compose` is unavailable, use `docker compose` for the same start and stop steps. The build should report seven money unit tests, six PostgreSQL integration tests, and `BUILD SUCCESS`. If Maven starts before PostgreSQL is healthy, wait for the healthy status and rerun the build.
 
 Pull requests to `main` run the same backend build in GitHub Actions. CI creates a temporary `.env` with synthetic credentials, starts PostgreSQL with Compose, runs `./mvnw clean install`, then stops Compose. It also checks the PR diff for whitespace errors. The workflow does not use AWS credentials or deploy anything.
 
