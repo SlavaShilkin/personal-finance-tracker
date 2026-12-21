@@ -33,10 +33,10 @@ class FinanceApiApplicationTest {
                 .load();
 
         try {
-            assertThat(flyway.migrate().migrationsExecuted).isEqualTo(2);
-            assertThat(appliedMigrationCount(schema)).isEqualTo(2);
+            assertThat(flyway.migrate().migrationsExecuted).isEqualTo(3);
+            assertThat(appliedMigrationCount(schema)).isEqualTo(3);
             assertThat(flyway.migrate().migrationsExecuted).isZero();
-            assertThat(appliedMigrationCount(schema)).isEqualTo(2);
+            assertThat(appliedMigrationCount(schema)).isEqualTo(3);
         } finally {
             jdbcTemplate.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");
         }
@@ -44,7 +44,7 @@ class FinanceApiApplicationTest {
 
     private int appliedMigrationCount(String schema) {
         return jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM " + schema + ".flyway_schema_history WHERE version IN ('1', '2') AND success",
+                "SELECT COUNT(*) FROM " + schema + ".flyway_schema_history WHERE version IN ('1', '2', '3') AND success",
                 Integer.class);
     }
 }

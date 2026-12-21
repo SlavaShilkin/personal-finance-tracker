@@ -52,7 +52,7 @@ One registered-user role. Each user has independent accounts, categories, budget
 
 ### FR-05 — Money and FX
 - Use Java BigDecimal and PostgreSQL NUMERIC; API amounts and rates are decimal strings, parsed without floating-point currency arithmetic in React.
-- Initial currencies EUR, USD, UAH use two decimal places. Reject excessive input precision; explicitly define rounding for conversion (proposed HALF_EVEN). Rates must be positive and retain sufficient precision.
+- Initial currencies EUR, USD, UAH use two decimal places. Reject excessive input precision; use HALF_EVEN rounding for conversion. Rates must be positive and retain sufficient precision.
 - Store historical exchange rates with base, quote, effective date and source. Manual entry first; optional external provider later.
 - Never sum amounts from different currencies without conversion. Use the actual booked amounts for transfers; show conversion date/rate for analytics. Missing rates make totals incomplete and visibly flagged, not zero.
 - Acceptance: scale, conversion and rounding tests include small amounts, reverse rates and missing rates.
