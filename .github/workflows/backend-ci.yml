@@ -39,6 +39,20 @@ jobs:
       - name: Start PostgreSQL
         run: docker compose up -d --wait postgres
 
+      - name: Initialize Maven Wrapper
+        working-directory: backend
+        run: |
+          for attempt in 1 2 3; do
+            if MVNW_VERBOSE=true ./mvnw --version; then
+              exit 0
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo "Maven Wrapper download failed after 3 attempts" >&2
+              exit 1
+            fi
+            sleep 5
+          done
+
       - name: Build and test backend
         working-directory: backend
         run: ./mvnw --batch-mode clean install
