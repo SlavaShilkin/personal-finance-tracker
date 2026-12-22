@@ -2,7 +2,7 @@
 
 A full-stack personal finance management application and hands-on AWS learning project. Its purpose is to demonstrate production-minded Senior Java engineering: financial domain modeling, transactional consistency, security, messaging, testing, cloud infrastructure and delivery.
 
-**Status:** Stage 3 authentication and security. The features and deployment described below are targets, not claims about implemented functionality.
+**Status:** Stage 3 authentication and security. AUTH-01 adds a local OIDC provider; API token validation and protected endpoints are later tasks. The features and deployment described below are targets, not claims about implemented functionality.
 
 ## Planned features
 
@@ -92,6 +92,20 @@ java -jar finance-api/target/finance-api-0.1.0-SNAPSHOT.jar
 Starting Compose alone does not run Flyway; the API applies migrations when it starts. At startup, Flyway creates `public.flyway_schema_history` in the `finance` database and records versions 1 through 3. You can check it from the repository root with `docker compose exec postgres psql -U finance -d finance -c 'SELECT version, description, success FROM public.flyway_schema_history;'` (use your `.env` user and database if different). V2 creates the core user, account, category, transaction, ledger entry and transfer detail tables. V3 adds exact `NUMERIC` scale and range checks for money and exchange rates. Stop and restart the API to confirm Flyway reports that the schema is up to date. In another terminal, check `curl http://localhost:8080/actuator/health`. The response should report `"status":"UP"`. Stop the application with Ctrl+C, return to the repository root, and run `docker-compose down`. The API currently exposes only the Actuator health endpoint.
 
 Spring Boot 4.2.0 manages Flyway 12.11.0 and PostgreSQL JDBC 42.7.14. The PostgreSQL Flyway module is required for PostgreSQL support; the JDBC starter supplies the application data source. These versions were verified against PostgreSQL 17.12.
+
+### Local identity provider (AUTH-01)
+
+Keycloak 26.8.3 runs in the optional `auth` Compose profile on `http://localhost:8081`. The version follows the [official Keycloak Docker quickstart](https://www.keycloak.org/getting-started/getting-started-docker). Add a unique, local-only administrator password to the ignored root `.env` file:
+
+```dotenv
+KEYCLOAK_ADMIN_PASSWORD=replace-with-a-unique-local-password
+```
+
+An optional `KEYCLOAK_ADMIN_USER` overrides the default `admin`. Do not commit the password or reuse a real account password. Start the provider from the repository root with `docker compose --profile auth up -d keycloak`. The first start imports [the local realm](local/keycloak/finance-local-realm.json); allow time for startup, then open `http://localhost:8081/realms/finance-local/.well-known/openid-configuration`. The `issuer` should be `http://localhost:8081/realms/finance-local`. Sign in as `admin` at the [admin console for the master realm](http://localhost:8081/admin/master/console/) with the password from `.env`; `admin` is not a user in `finance-local`. After signing in, choose `finance-local` in the realm selector to inspect the `finance-web` client.
+
+The realm allows self-registration. Open the [account console](http://localhost:8081/realms/finance-local/account/), select **Sign in**, then **Register**. Create a synthetic local user, sign in, and sign out from the account console. Email verification and password recovery are disabled because no email sender is configured. The future web client uses authorization code with PKCE S256, client ID `finance-web`, callback `http://localhost:5173/auth/callback`, and logout return `http://localhost:5173/`. Password and implicit grants are disabled. The API does not yet accept these access tokens; that is AUTH-02.
+
+The realm is disposable: `docker compose --profile auth down` removes the Keycloak container and its registered users, while preserving the PostgreSQL data volume. On the next start the realm import runs again. Keycloak runs in development mode for local use only. [ADR-002](docs/adr/ADR-002-local-oidc-identity.md) records the identity and portability decisions.
 
 ### IntelliJ IDEA
 

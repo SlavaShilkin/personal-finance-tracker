@@ -2,7 +2,7 @@
 
 Status legend: TODO, IN PROGRESS, REVIEW, DONE, BLOCKED. P0 = core/foundation, P1 = full-product capabilities, P2 = later cloud/operational work (not dropped from scope). IDs are stable; split large tasks by adding suffixes if needed.
 
-**Current:** DB-01 through DB-04 are DONE and owner accepted. AUTH-01 — local OIDC provider and ADR (TODO). DB-04 review evidence: `./mvnw clean install` passed 7 unit and 6 PostgreSQL integration tests, including transfer rollback and exact signed-entry sums; `git diff --check` passed. PF-08 — Local run docs (DONE, owner accepted). PF-07 was accepted by the owner: PR #1 passed the `backend` check and was merged; an active ruleset requires that check on the default branch. For PF-08, the local Compose service became healthy, the Maven Wrapper build passed one PostgreSQL integration test, the API reported Flyway V1 up to date, and `/actuator/health` returned `UP`. A separate archive of tracked Git files with synthetic `.env` also passed `./mvnw clean install` against a fresh Compose volume. The API, Compose services, and temporary test volume were removed after verification.
+**Current:** DB-01 through DB-04 are DONE and owner accepted. AUTH-01 — local OIDC provider and ADR (DONE, owner accepted). AUTH-01 review evidence: the Keycloak 26.8.3 realm imported, discovery returned the expected issuer, and a synthetic-user HTTP smoke test passed registration, authorization code with PKCE, `finance-api` audience, refresh, RP-initiated logout, rejected refresh after logout, repeat login, and rejected password grant. Compose configuration and `git diff --check` passed. DB-04 review evidence: `./mvnw clean install` passed 7 unit and 6 PostgreSQL integration tests, including transfer rollback and exact signed-entry sums; `git diff --check` passed. PF-08 — Local run docs (DONE, owner accepted). PF-07 was accepted by the owner: PR #1 passed the `backend` check and was merged; an active ruleset requires that check on the default branch. For PF-08, the local Compose service became healthy, the Maven Wrapper build passed one PostgreSQL integration test, the API reported Flyway V1 up to date, and `/actuator/health` returned `UP`. A separate archive of tracked Git files with synthetic `.env` also passed `./mvnw clean install` against a fresh Compose volume. The API, Compose services, and temporary test volume were removed after verification.
 
 ## 1. Foundation
 
@@ -30,7 +30,7 @@ Status legend: TODO, IN PROGRESS, REVIEW, DONE, BLOCKED. P0 = core/foundation, P
 
 | ID | Status | Priority | Task | Acceptance criteria |
 | --- | --- | --- | --- | --- |
-| AUTH-01 | TODO | P0 | Local OIDC provider and ADR | Reproducible local realm/client, registration/login/logout flows; no committed credentials. |
+| AUTH-01 | DONE | P0 | Local OIDC provider and ADR | Reproducible local realm/client, registration/login/logout flows; no committed credentials. |
 | AUTH-02 | TODO | P0 | Resource-server authentication | Valid JWT succeeds; wrong issuer/audience/expiry fails. |
 | AUTH-03 | TODO | P0 | Profile and identity mapping | Unique issuer+subject mapping; base currency/timezone settings. |
 | AUTH-04 | TODO | P0 | Ownership enforcement | Owned resource access consistently scoped; non-owned IDs return 404. |
