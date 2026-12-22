@@ -194,7 +194,7 @@ Money model (DB-03): `finance-core` uses `BigDecimal` for signed money and posit
 
 ## API baseline
 
-JSON REST API under /api/v1. Use 201 for synchronous creation, 202 for accepted background work, 400 for malformed/invalid inputs, 401 unauthenticated, 404 for absent/non-owned private resources, 409 for conflicting state/idempotency. Validate access token signature, expiry, issuer and intended audience/client claims according to provider; use the local database mapping for user identity. No custom JWT/password issuing logic in business code. Local OIDC provider implements interactive login, registration and session management. Cloud uses Cognito authorization-code flow with PKCE; migration of existing local identities is not assumed.
+JSON REST API under /api/v1. Use 201 for synchronous creation, 202 for accepted background work, 400 for malformed/invalid inputs, 401 unauthenticated, 404 for absent/non-owned private resources, 409 for conflicting state/idempotency. AUTH-02 validates bearer access-token signature, expiry, issuer and `finance-api` audience through Spring Security's resource server; the health endpoint remains public. AUTH-03 will map validated issuer and subject to the local application user. No custom JWT/password issuing logic in business code. Local OIDC provider implements interactive login, registration and session management. Cloud uses Cognito authorization-code flow with PKCE; migration of existing local identities is not assumed.
 
 | Resource | Endpoints (planned) |
 | --- | --- |
