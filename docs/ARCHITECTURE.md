@@ -64,7 +64,7 @@ Proposed Maven modules: core (library), API and worker depend on core; common on
 | HTTP | Spring Boot from IDE or Docker | ALB + ECS Fargate API |
 | Background | Spring Boot worker | ECS Fargate worker, no public listener |
 | Database | PostgreSQL Docker | Private RDS PostgreSQL |
-| Identity | Proposed local OIDC provider, e.g. Keycloak | Cognito user pool |
+| Identity | Keycloak 26.8.3 in an optional Compose profile (ADR-002) | Cognito user pool |
 | Messaging | LocalStack SQS or supported alternative | SQS Standard + DLQ per work type |
 | Files | LocalStack S3 or supported alternative | Private S3 buckets/prefixes |
 | Scheduler | Local scheduled adapter | EventBridge Scheduler |

@@ -16,5 +16,17 @@ services:
       retries: 10
       start_period: 10s
 
+  keycloak:
+    profiles: ["auth"]
+    image: quay.io/keycloak/keycloak:26.8.3
+    command: start-dev --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USER:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-}
+    ports:
+      - "127.0.0.1:8081:8080"
+    volumes:
+      - ./local/keycloak/finance-local-realm.json:/opt/keycloak/data/import/finance-local-realm.json:ro
+
 volumes:
   postgres_data:
